@@ -116,6 +116,7 @@ theorem affine_dimension_lock (d : Nat) : (2*(d+1) = 2^d) ↔ d = 3 := by
 theorem root_count_from_weights :
     2 * 8 + (code.filter (fun x => weight x == 4)).length * 2^4 = 240 := by
   rw [weights.2.1]
+  decide
 
 #print axioms primitive_sizes
 #print axioms affine_injective
