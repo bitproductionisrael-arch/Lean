@@ -43,3 +43,4 @@ jobs:
           lake env lean -DwarningAsError=true ROVGRID_E8Phase.lean
           lake env lean -DwarningAsError=true ROVGRID_E8FoldBridge.lean
           lake env lean -DwarningAsError=true ROVGRID_E8Fingerprint.lean
+          lake env lean -DwarningAsError=true ROVGRID_AffineCubeE8.lean
