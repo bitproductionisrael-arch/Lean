@@ -4,8 +4,8 @@ namespace ROVGRID.GoldenBridge
 
 set_option warningAsError true
 
-def theta : ℝ := 540 - 180 * Real.sqrt 5
-def response : ℝ := 137 + 36/1000 - 1/(24*37^3)
+noncomputable def theta : ℝ := 540 - 180 * Real.sqrt 5
+noncomputable def response : ℝ := 137 + 36/1000 - 1/(24*37^3)
 
 -- Golden-angle polynomial: the smaller eigenvalue of
 -- [[2,1],[1,1]], multiplied by the modulus 360.
