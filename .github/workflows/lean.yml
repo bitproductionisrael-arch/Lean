@@ -35,3 +35,4 @@ jobs:
           lake env lean -DwarningAsError=true ROVGRID_DynamicsAudit.lean
           lake env lean -DwarningAsError=true ROVGRID_Hopf160.lean
           lake env lean -DwarningAsError=true ROVGRID_Hopf160Concrete.lean
+          lake env lean -DwarningAsError=true ROVGRID_MinimalKernel.lean
