@@ -42,7 +42,6 @@ theorem canonicalPair_surj (p : Fin 16 × Fin 16) (hp : p ∈ representatives) :
 theorem grid_remainder :
     Fintype.card SquareGrid - representatives.card = 888 := by
   rw [square_grid_card, representative_card]
-  decide
 
 -- 2. Reversible relabeling of 30 four-phase and 96 eight-phase blocks.
 -- The eight-phase labels are encoded as two branches of four labels.
@@ -129,7 +128,7 @@ theorem hopf_error_bound (n p : ℚ) (hn : 1 ≤ n) (hp : 0 ≤ p)
   have hb : (2/n)*shell n = 8*n^2 + 8 := by
     unfold shell
     field_simp [ne_of_gt hn0]
-    <;> ring
+    ring
   rw [hb]
   apply abs_le.mpr
   constructor
