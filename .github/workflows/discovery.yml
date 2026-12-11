@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'rovgrid_discovery_z3.py'
+      - 'rovgrid_e8_phase_z3.py'
       - '.github/workflows/discovery.yml'
   workflow_dispatch:
 permissions:
@@ -17,3 +18,4 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install z3-solver==4.15.4.0
       - run: python rovgrid_discovery_z3.py
+      - run: python rovgrid_e8_phase_z3.py
