@@ -27,3 +27,4 @@ jobs:
           lake env lean -DwarningAsError=true LeanLab.lean
           lake env lean -DwarningAsError=true ROVGRID_LastProof.lean
           lake env lean -DwarningAsError=true ROVGRID_Phase.lean
+          lake env lean -DwarningAsError=true ROVGRID_Complete.lean
