@@ -14,7 +14,7 @@ theorem signed_cycle_four (v : V) : L4 v = neg v := by
 
 theorem signed_cycle_eight (v : V) : L4 (L4 v) = v := by
   rcases v with ⟨a,b,c,d⟩
-  simp [L4,L2,L,neg]
+  simp [L4,L2,L]
 
 theorem projective_half_fixed_zero (v : V)
     (h : L2 v = v ∨ L2 v = neg v) : v = (0,0,0,0) := by
