@@ -35,7 +35,8 @@ theorem dimension_large (d : ℕ) (hd : 5 ≤ d) :
   have hi : 2*(2*(2*x)^2+(d : ℚ)^2) < ((d : ℚ)*x)*((d : ℚ)*x+1) := by
     nlinarith
   unfold G E
-  rw [hpow]
+  rw [hpow, mul_comm (2^(d-1)) 2]
+  dsimp only [x] at hi
   exact_mod_cast hi
 
 theorem dimension_unique (d : ℕ) :
