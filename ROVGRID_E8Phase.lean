@@ -50,9 +50,9 @@ theorem A_four_translation : ∀ x : V, A4 x = add x 49 := by decide +kernel
 theorem A_free : ∀ x : V, A4 x ≠ x := by decide +kernel
 
 def wRep (x : V) : V := min x (min (W x) (min (W2 x) (W (W2 x))))
-def aRep (x : V) : V := min x
-  (min (A x) (min (A2 x) (min (A (A2 x))
-    (min (A4 x) (min (A (A4 x)) (min (A2 (A4 x)) (A (A2 (A4 x))))))))
+def aRep (x : V) : V :=
+  ([A x, A2 x, A (A2 x), A4 x, A (A4 x),
+    A2 (A4 x), A (A2 (A4 x))] : List V).foldl min x
 def wReps : List V := nonsingular.filter (fun x => x == wRep x)
 def aReps : List V := allV.filter (fun x => x == aRep x)
 
