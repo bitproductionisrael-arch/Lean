@@ -21,8 +21,7 @@ theorem arbitrary_mass_pair (a b : ℚ) (ha : 0 < a) (hb : 0 < b) :
       mass m (0, 0) = a ∧ mass m (1, 0) = b := by
   refine ⟨fun j => if j = 0 then a else b, ?_, ?_, ?_, ?_⟩
   · intro x
-    unfold mass
-    split <;> assumption
+    by_cases hx : x.1 = 0 <;> simp [mass, hx, ha, hb]
   · intro x
     rfl
   · simp [mass]
