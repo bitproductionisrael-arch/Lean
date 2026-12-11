@@ -8,7 +8,7 @@ set_option warningAsError true
 theorem eighth_power {A : Type*} [Ring A] (L : A)
     (h : L^4 = -1) : L^8 = 1 := by
   calc
-    L^8 = (L^4)^2 := by rw [← pow_mul]; norm_num
+    L^8 = (L^4)^2 := by rw [← pow_mul]
     _ = 1 := by rw [h]; simp
 
 theorem folded_square {A : Type*} [Ring A] (L : A)
@@ -85,7 +85,7 @@ theorem phaseStep_four (x : Dynamic) :
 theorem phaseStep_two_ne (x : Dynamic) :
     phaseStep (phaseStep x) ≠ x := by
   rcases x with ⟨j, i⟩
-  fin_cases i <;> simp [phaseStep]
+  fin_cases i <;> simp [phaseStep, Fin.ext_iff]
 
 -- Conditional dispersion result: evenness removes odd polynomial coefficients.
 theorem odd_coefficients_zero (a b c d : ℚ)
