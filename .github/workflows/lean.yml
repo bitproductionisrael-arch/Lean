@@ -29,3 +29,4 @@ jobs:
           lake env lean -DwarningAsError=true ROVGRID_Phase.lean
           lake env lean -DwarningAsError=true ROVGRID_Complete.lean
           lake env lean -DwarningAsError=true ROVGRID_GeometryExtension.lean
+          lake env lean -DwarningAsError=true ROVGRID_Alpha.lean
