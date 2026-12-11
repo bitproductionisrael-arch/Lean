@@ -103,13 +103,24 @@ theorem rank_cast_eq_trace {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ)
     change A.mulVecLin.comp A.mulVecLin = A.mulVecLin
     rw [← Matrix.mulVecLin_mul, h]
   have ht := (LinearMap.IsIdempotentElem.isProj_range A.mulVecLin he).trace
-  rw [Matrix.trace_mulVecLin_eq, Matrix.finrank_range_mulVecLin] at ht
+  rw [← Matrix.toLin'_apply', Matrix.trace_toLin'_eq, Matrix.toLin'_apply'] at ht
   exact ht.symm
 
 -- Exact computation of traces, checked by the kernel, not native_decide.
-theorem trace_F : F.trace = 40 := by decide
-theorem trace_G : G.trace = 4 := by decide
-theorem trace_J : J.trace = 1 := by decide
+theorem trace_F : F.trace = 40 := by
+  change (∑ i : Fin 160, avg fiber i i) = 40
+  simp only [avg, if_pos rfl]
+  decide +kernel
+
+theorem trace_G : G.trace = 4 := by
+  change (∑ i : Fin 160, avg orbit i i) = 4
+  simp only [avg, if_pos rfl]
+  decide +kernel
+
+theorem trace_J : J.trace = 1 := by
+  change (∑ i : Fin 160, avg global i i) = 1
+  simp only [avg, if_pos rfl]
+  decide +kernel
 
 theorem rank_F : F.rank = 40 := by
   have h := rank_cast_eq_trace F ff
@@ -143,6 +154,21 @@ theorem rank_Q : Q.rank = 37 := by
 theorem concrete_ranks : F.rank=40 ∧ G.rank=4 ∧ J.rank=1 ∧ P.rank=36 ∧ Q.rank=37 :=
   ⟨rank_F,rank_G,rank_J,rank_P,rank_Q⟩
 
+theorem symmetric_P : P.transpose = P := by
+  simp [P, F, G, Matrix.transpose_sub, avg_transpose]
+
+theorem symmetric_Q : Q.transpose = Q := by
+  simp [Q, J, Matrix.transpose_add, symmetric_P, avg_transpose]
+
+theorem Q_minus_P : Q-P=J := by
+  unfold Q
+  abel
+
+#print axioms symmetric_P
+#print axioms symmetric_Q
+#print axioms Q_minus_P
+#print axioms pp
+#print axioms qq
 #print axioms avg_nested
 #print axioms avg_transpose
 #print axioms rank_cast_eq_trace
