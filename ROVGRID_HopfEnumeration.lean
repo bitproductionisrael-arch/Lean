@@ -61,26 +61,52 @@ def images (v : V) : List Key :=
 def orbitKey (v : V) : Key :=
   (images v).foldl (fun a b => if keyLE a b then a else b) (key v)
 
--- Group consecutive equal keys after sorting; no target multiplicities supplied.
-def groupAux {α β : Type} [BEq β] (f : α → β) :
-    List α → List α → List (List α) → List (List α)
-  | [], cur, acc => (if cur.isEmpty then acc else cur.reverse :: acc).reverse
-  | x::xs, [], acc => groupAux f xs [x] acc
-  | x::xs, y::ys, acc =>
-      if f x == f y then groupAux f xs (x::y::ys) acc
-      else groupAux f xs [x] ((y::ys).reverse::acc)
+-- Explicit fuel recursion keeps finite enumeration reducible in the kernel.
+def mergeFuel {α : Type} (le : α → α → Bool) :
+    Nat → List α → List α → List α
+  | 0, xs, ys => xs ++ ys
+  | _+1, [], ys => ys
+  | _+1, xs, [] => xs
+  | n+1, x::xs, y::ys =>
+      if le x y then x :: mergeFuel le n xs (y::ys)
+      else y :: mergeFuel le n (x::xs) ys
+
+def sortFuel {α : Type} (le : α → α → Bool) :
+    Nat → List α → List α
+  | 0, xs => xs
+  | n+1, xs =>
+      if xs.length ≤ 1 then xs
+      else
+        let m := xs.length / 2
+        let left := sortFuel le n (xs.take m)
+        let right := sortFuel le n (xs.drop m)
+        mergeFuel le xs.length left right
+
+def finiteSort {α : Type} (le : α → α → Bool) (xs : List α) : List α :=
+  sortFuel le 12 xs
+
+def groupAux {α β : Type} [BEq β] (f : α → β) (xs : List α) :
+    List (List α) :=
+  let (cur, acc) := xs.foldl (fun (cur, acc) x =>
+    match cur with
+    | [] => ([x], acc)
+    | y::ys => if f x == f y then (x::y::ys, acc)
+      else ([x], cur.reverse::acc))
+    (([], []) : List α × List (List α))
+  (if cur.isEmpty then acc else cur.reverse::acc).reverse
 
 def fibers : List (List V) :=
-  groupAux key (X.mergeSort (fun a b => keyLE (key a) (key b))) [] []
+  (groupAux Prod.fst (finiteSort (fun a b => keyLE a.1 b.1)
+    (X.map (fun v => (key v, v))))).map (List.map Prod.snd)
 def multCount (m : Nat) : Nat :=
   (fibers.filter (fun f => f.length == m)).length
 def sector : List (List V) :=
   fibers.filter (fun f => f.length == ROVGRID.MinimalKernel.dimension)
 def orbitOfFiber (f : List V) : Key := orbitKey f.head!
 def orbitGroups : List (List (List V)) :=
-  (groupAux orbitOfFiber
-    (sector.mergeSort (fun f g => keyLE (orbitOfFiber f) (orbitOfFiber g))) [] [])
-    |>.mergeSort (fun f g => decide (f.length ≤ g.length))
+  finiteSort (fun f g => decide (f.length ≤ g.length))
+    ((groupAux Prod.fst (finiteSort (fun f g => keyLE f.1 g.1)
+      (sector.map (fun f => (orbitOfFiber f, f))))).map (List.map Prod.snd))
 def orderedFibers : List (List V) := orbitGroups.flatten
 def rows : List V := orderedFibers.flatten
 
