@@ -41,3 +41,4 @@ jobs:
           lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_MinimalKernel.olean ROVGRID_MinimalKernel.lean
           lake env lean -DwarningAsError=true ROVGRID_HopfEnumeration.lean
           lake env lean -DwarningAsError=true ROVGRID_E8Phase.lean
+          lake env lean -DwarningAsError=true ROVGRID_E8FoldBridge.lean
