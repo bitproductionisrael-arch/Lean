@@ -56,9 +56,13 @@ def Gi : Matrix (Fin 8) (Fin 8) ℤ :=
      0,-1,-1,-1,1,1,1,2]
 
 theorem gram_exact : ∀ i j : Fin 8, 2 * G i j = (M * M.transpose) i j := by decide +kernel
-theorem gram_symmetric : ∀ i j : Fin 8, G i j = G j i := by decide +kernel
+theorem gram_symmetric : ∀ i j : Fin 8, G i j = G j i := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> decide +kernel
 theorem gram_diagonal : ∀ i : Fin 8, G i i = 2 := by decide +kernel
-theorem inverse_certificate : ∀ i j : Fin 8, (G * Gi) i j = (1 : Matrix (Fin 8) (Fin 8) ℤ) i j := by decide +kernel
+theorem inverse_certificate : ∀ i j : Fin 8, (G * Gi) i j = (1 : Matrix (Fin 8) (Fin 8) ℤ) i j := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> decide +kernel
 theorem unimodular_certificate : ∃ z : ℤ, G.det * z = 1 := by
   refine ⟨Gi.det, ?_⟩
   have h : G * Gi = 1 := by
@@ -80,9 +84,13 @@ def diag : Fin 8 → ℚ := ![2,3/2,4/3,5/4,4/5,3/4,2/3,1/2]
 def Gq : Matrix (Fin 8) (Fin 8) ℚ := fun i j => G i j
 
 theorem ldl_certificate : ∀ i j : Fin 8,
-    Gq i j = (L * Matrix.diagonal diag * L.transpose) i j := by decide +kernel
+    Gq i j = (L * Matrix.diagonal diag * L.transpose) i j := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> decide +kernel
 theorem diagonal_positive : ∀ i : Fin 8, 0 < diag i := by decide +kernel
-theorem lower_unit : ∀ i j : Fin 8, i < j → L i j = 0 := by decide +kernel
+theorem lower_unit : ∀ i j : Fin 8, i < j → L i j = 0 := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> decide +kernel
 theorem lower_diag : ∀ i : Fin 8, L i i = 1 := by decide +kernel
 
 -- The dimension-selection statement uses only the explicit self-duality
@@ -107,7 +115,8 @@ theorem affine_dimension_lock (d : Nat) : (2*(d+1) = 2^d) ↔ d = 3 := by
 
 theorem root_count_from_weights :
     2 * 8 + (code.filter (fun x => weight x == 4)).length * 2^4 = 240 := by
-  rw [weights.2.1] <;> decide
+  rw [weights.2.1]
+  all_goals decide
 
 #print axioms primitive_sizes
 #print axioms affine_injective
