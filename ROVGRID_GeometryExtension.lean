@@ -30,7 +30,8 @@ def canonicalPair (x : SquareGrid) : Fin 16 × Fin 16 :=
 
 theorem canonicalPair_mem (x : SquareGrid) :
     canonicalPair x ∈ representatives := by
-  simp [canonicalPair, representatives, le_trans (min_le_left _ _) (le_max_left _ _)]
+  simp only [representatives, Finset.mem_filter, Finset.mem_univ, true_and, canonicalPair]
+  exact le_trans (min_le_left _ _) (le_max_left _ _)
 
 theorem canonicalPair_surj (p : Fin 16 × Fin 16) (hp : p ∈ representatives) :
     ∃ x : SquareGrid, canonicalPair x = p := by
@@ -59,7 +60,8 @@ def foldEquiv : OldLabels ≃ NewLabels where
   left_inv x := by
     rcases x with ⟨j, p⟩ | ⟨j, b, p⟩ <;> rfl
   right_inv x := by
-    rcases x with ⟨j | ⟨j, b⟩, p⟩ <;> rfl
+    rcases x with ⟨j, p⟩
+    rcases j with j | ⟨j, b⟩ <;> rfl
 
 theorem fold_injective : Function.Injective foldEquiv :=
   foldEquiv.injective
