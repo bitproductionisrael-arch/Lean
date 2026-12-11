@@ -80,7 +80,10 @@ def phaseStep (x : Dynamic) : Dynamic := (x.1, x.2 + 1)
 theorem phaseStep_four (x : Dynamic) :
     phaseStep (phaseStep (phaseStep (phaseStep x))) = x := by
   rcases x with ⟨j, i⟩
-  fin_cases i <;> rfl
+  apply Prod.ext
+  · rfl
+  · change (((i + 1) + 1) + 1) + 1 = i
+    fin_cases i <;> decide
 
 theorem phaseStep_two_ne (x : Dynamic) :
     phaseStep (phaseStep x) ≠ x := by
