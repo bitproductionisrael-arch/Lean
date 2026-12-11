@@ -109,17 +109,17 @@ theorem rank_cast_eq_trace {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ)
 -- Exact computation of traces, checked by the kernel, not native_decide.
 theorem trace_F : F.trace = 40 := by
   change (∑ i : Fin 160, avg fiber i i) = 40
-  simp only [avg, if_pos rfl]
+  simp only [avg]
   decide +kernel
 
 theorem trace_G : G.trace = 4 := by
   change (∑ i : Fin 160, avg orbit i i) = 4
-  simp only [avg, if_pos rfl]
+  simp only [avg]
   decide +kernel
 
 theorem trace_J : J.trace = 1 := by
   change (∑ i : Fin 160, avg global i i) = 1
-  simp only [avg, if_pos rfl]
+  simp only [avg]
   decide +kernel
 
 theorem rank_F : F.rank = 40 := by
