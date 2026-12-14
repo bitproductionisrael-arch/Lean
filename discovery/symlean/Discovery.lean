@@ -39,3 +39,56 @@ theorem diophantine_cutoff (m n : ℤ) (h : 21*m-74*n=6) (hn : 0 ≤ n) (hc : n 
 #print axioms container_lock
 #print axioms directed_relative_period
 #print axioms diophantine_cutoff
+
+
+-- Directed binary containers: two gates and four position bits per side.
+namespace ContainerAudit
+def parity (x y : Nat) : Nat :=
+  ((x%2)*(y%2)+(x/2%2)*(y/2%2)+(x/4%2)*(y/4%2)+(x/8%2)*(y/8%2))%2
+def gate (x y : Nat) : Bool :=
+  x/16 == 0 && y/16 == 0 && parity x y == 0
+def flip (x : Nat) : Nat := (x+16)%32
+def pairs : List (Nat × Nat) :=
+  (List.range 32).flatMap fun x => (List.range 32).map fun y => (x,y)
+def sector (a b p : Nat) : Nat :=
+  (pairs.filter fun z => z.1/16 == a && z.2/16 == b && parity z.1 z.2 == p).length
+
+theorem total_pairs : pairs.length = 1024 := by decide
+theorem selected_pairs : (pairs.filter fun z => gate z.1 z.2).length = 136 := by decide
+theorem complement_pairs : (pairs.filter fun z => !(gate z.1 z.2)).length = 888 := by decide
+theorem sector_counts : sector 0 0 0 = 136 ∧ sector 0 0 1 = 120 ∧
+    sector 0 1 0 = 136 ∧ sector 0 1 1 = 120 ∧
+    sector 1 0 0 = 136 ∧ sector 1 0 1 = 120 ∧
+    sector 1 1 0 = 136 ∧ sector 1 1 1 = 120 := by decide
+theorem row_counts : ((List.range 16).map fun x =>
+    ((List.range 16).filter fun y => parity x y == 0).length) =
+    16 :: List.replicate 15 8 := by decide
+theorem flip_involution : ∀ x : Fin 32, flip (flip x.val) = x.val := by decide
+theorem flip_preserves_position : ∀ x : Fin 32, flip x.val % 16 = x.val % 16 := by decide
+theorem flip_changes_gate : ∀ x : Fin 32, flip x.val / 16 = 1 - x.val / 16 := by decide
+theorem flip_preserves_parity : ∀ x y : Fin 32, parity (flip x.val) y.val = parity x.val y.val := by decide
+theorem flip_selected_into_complement : ∀ x y : Fin 32,
+    gate x.val y.val = true → gate (flip x.val) y.val = false := by decide
+theorem flip_image_count :
+    ((pairs.filter fun z => gate (flip z.1) z.2).length) = 136 := by decide
+theorem shell_split : 3*136 + 4*120 = (888 : Nat) := by decide
+theorem structural_bridge (J S : Int) (h : 11*J-74*S=3)
+    (hl : 673 ≤ J) (hu : J < 682) : J=673 ∧ S=100 := by omega
+theorem offset_identity : (22 : Rat)/7 - 14800/4711 = 6/4711 := by decide
+theorem phase_666_888 : (3 : Nat)*888 = 4*666 := by decide
+#print axioms total_pairs
+#print axioms selected_pairs
+#print axioms complement_pairs
+#print axioms sector_counts
+#print axioms row_counts
+#print axioms flip_involution
+#print axioms flip_preserves_position
+#print axioms flip_changes_gate
+#print axioms flip_preserves_parity
+#print axioms flip_selected_into_complement
+#print axioms flip_image_count
+#print axioms shell_split
+#print axioms structural_bridge
+#print axioms offset_identity
+#print axioms phase_666_888
+end ContainerAudit
