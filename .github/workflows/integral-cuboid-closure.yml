@@ -1,0 +1,29 @@
+name: Integral cuboid closure audit
+on:
+  push:
+    branches:
+      - research/integral-cuboid-closure
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integral-closure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Initialize dependencies
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Verify integral closure
+        run: |
+          set -o pipefail
+          lake env lean -DwarningAsError=true ROVGRID_IntegralCuboidClosure.lean | tee /tmp/integral-closure.log
+          if grep -E 'sorryAx|Lean.ofReduceBool' /tmp/integral-closure.log; then exit 1; fi
