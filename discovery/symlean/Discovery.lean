@@ -34,7 +34,7 @@ example (a b c d : ℝ) :
 namespace TriangularClosure
 def M (a : ℝ) : ℝ := 2*a^3+1
 def D (a : ℝ) : ℝ := 2*a^2
-def T (n : ℝ) : ℝ := n*(n+1)/2
+noncomputable def T (n : ℝ) : ℝ := n*(n+1)/2
 
 theorem center_factor (a : ℝ) :
     2*(T (a^2+1)-M a) = a^2*(a-3)*(a-1) := by
