@@ -56,7 +56,7 @@ theorem listed_certificate (a b c : Nat) (h : (a,b,c) ∈ triples) :
     ((a+b+c=54) ↔ (a=8 ∧ b=20 ∧ c=26) ∨ (a=10 ∧ b=16 ∧ c=28)) := by
   simp only [triples,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h
   rcases h with h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h
-  all_goals rcases h with ⟨rfl,rfl,rfl⟩ <;> decide
+  all_goals (rcases h with ⟨rfl,rfl,rfl⟩; norm_num [admissible, N, M, Q, X, D])
 
 theorem complete_classification (a b c : Nat) :
     admissible a b c ↔ (a,b,c) ∈ triples :=
@@ -78,23 +78,24 @@ theorem no_sum_52_or_53 (a b c : Nat) (h : admissible a b c) :
   omega
 
 theorem minimum_attained : admissible 8 20 26 ∧ admissible 10 16 28 ∧
-    (8+20+26 : Nat)=54 ∧ (10+16+28 : Nat)=54 := by decide
+    (8+20+26 : Nat)=54 ∧ (10+16+28 : Nat)=54 := by
+  norm_num [admissible, N, M, Q, X, D]
 
 theorem minimal_frame_and_face (a b c : Nat) (h : admissible a b c)
     (hm : a+b+c=54) : 4*(a+b+c)=216 ∧ a*b=160 := by
   rcases (minimum_classification a b c h).mp hm with hh|hh
-  all_goals rcases hh with ⟨rfl,rfl,rfl⟩ <;> decide
+  all_goals (rcases hh with ⟨rfl,rfl,rfl⟩; decide)
 
 theorem volume_minimum (a b c : Nat) (h : admissible a b c)
     (hm : a+b+c=54) : 4160 ≤ a*b*c := by
   rcases (minimum_classification a b c h).mp hm with hh|hh
-  all_goals rcases hh with ⟨rfl,rfl,rfl⟩ <;> decide
+  all_goals (rcases hh with ⟨rfl,rfl,rfl⟩; decide)
 
 theorem lexicographic_unique (a b c : Nat) (h : admissible a b c)
     (hm : a+b+c=54) :
     (a*b*c ≤ 4160) ↔ a=8 ∧ b=20 ∧ c=26 := by
   rcases (minimum_classification a b c h).mp hm with hh|hh
-  all_goals rcases hh with ⟨rfl,rfl,rfl⟩ <;> decide
+  all_goals (rcases hh with ⟨rfl,rfl,rfl⟩; decide)
 
 theorem selected_invariants :
     (8*20 : Nat)=160 ∧ (8*26 : Nat)=208 ∧ (20*26 : Nat)=520 ∧
