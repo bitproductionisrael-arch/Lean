@@ -92,3 +92,78 @@ theorem phase_666_888 : (3 : Nat)*888 = 4*666 := by decide
 #print axioms offset_identity
 #print axioms phase_666_888
 end ContainerAudit
+
+-- Pythagorean closure: exact primality criterion, not a next-prime predictor.
+namespace PythagoreanClosure
+
+#cas [factor] (x^2-y^2)
+
+theorem difference_of_squares (j b c : ℤ) (h : j^2+b^2=c^2) :
+    (c-b)*(c+b)=j^2 := by
+  nlinarith
+
+-- Positive odd factors d,e with d<e give an integral right triangle.
+theorem odd_factor_to_triangle (j d e : ℤ) (hd : 0 < d) (hde : d < e)
+    (hdodd : d % 2 = 1) (heodd : e % 2 = 1) (h : d*e=j^2) :
+    ∃ b c : ℤ, 0 < b ∧ b < c ∧ c-b=d ∧ c+b=e ∧ j^2+b^2=c^2 := by
+  let b : ℤ := (e-d)/2
+  let c : ℤ := (e+d)/2
+  have hb : 2*b=e-d := by dsimp [b]; omega
+  have hc : 2*c=e+d := by dsimp [c]; omega
+  have hgap : c-b=d := by omega
+  have hsum : c+b=e := by omega
+  refine ⟨b,c,by omega,by omega,hgap,hsum,?_⟩
+  have hprod : (c-b)*(c+b)=j^2 := by rw [hgap,hsum,h]
+  nlinarith
+
+-- The divisor d=1 is the universal closure. Any second gap detects compositeness.
+theorem prime_iff_unique_gap (j : ℕ) (hj : 2 ≤ j) :
+    Nat.Prime j ↔ ∀ d : ℕ, d < j → d ∣ j^2 → d=1 := by
+  constructor
+  · intro hp d hlt hd
+    obtain ⟨k,hk,hdk⟩ := (Nat.dvd_prime_pow hp).mp hd
+    interval_cases k
+    · simpa using hdk
+    · simp at hdk
+      omega
+    · have hsq : j ≤ j^2 := by nlinarith
+      omega
+  · intro h
+    refine Nat.prime_def_lt.mpr ⟨hj, ?_⟩
+    intro d hd hdvd
+    apply h d hd
+    exact hdvd.trans (by exact ⟨j, by ring⟩)
+
+def latticeJ (n : ℕ) : ℕ := 74*n+7
+def latticeS (n : ℕ) : ℕ := 11*n+1
+
+theorem lattice_identity (n : ℕ) : 11*latticeJ n = 74*latticeS n+3 := by
+  unfold latticeJ latticeS
+  ring
+
+theorem lattice_odd (n : ℕ) : latticeJ n % 2 = 1 := by
+  unfold latticeJ
+  omega
+
+theorem lattice_prime_iff_gap (n : ℕ) :
+    Nat.Prime (latticeJ n) ↔
+      ∀ d : ℕ, d < latticeJ n → d ∣ (latticeJ n)^2 → d=1 := by
+  apply prime_iff_unique_gap
+  unfold latticeJ
+  omega
+
+theorem cutoff_triangle :
+    (385 : ℕ)^2+552^2=673^2 ∧ 23^2+12^2=(673 : ℕ) ∧ latticeJ 9=673 := by
+  decide
+
+theorem cutoff_prime : Nat.Prime (latticeJ 9) := by decide
+
+#print axioms difference_of_squares
+#print axioms odd_factor_to_triangle
+#print axioms prime_iff_unique_gap
+#print axioms lattice_identity
+#print axioms lattice_odd
+#print axioms lattice_prime_iff_gap
+#print axioms cutoff_triangle
+#print axioms cutoff_prime
+end PythagoreanClosure
