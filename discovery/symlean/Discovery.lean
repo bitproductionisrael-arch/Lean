@@ -1,4 +1,5 @@
 import CAS
+import Mathlib.NumberTheory.LucasLehmer
 
 #cas [factor] (108*x^3 - 224*x^2 + 16*x)
 #cas [derive x] (4*x^3 + 4*x)
@@ -167,3 +168,60 @@ theorem cutoff_prime : Nat.Prime (latticeJ 9) := by decide
 #print axioms cutoff_triangle
 #print axioms cutoff_prime
 end PythagoreanClosure
+
+-- Record-prime obstruction: the fixed 74n+7 lattice misses all Mersenne
+-- primes except 7. This is a restriction, not a claim to a new primality test.
+namespace MersenneClosureAudit
+
+theorem phase_period : (2 : ZMod 37)^36 = 1 := by decide
+theorem phase_residue :
+    ∀ r : Fin 36, (2 : ZMod 37)^r.val = 8 → r.val = 3 := by decide
+
+theorem lattice_exponent (n p : ℕ)
+    (h : 2^p = PythagoreanClosure.latticeJ n + 1) : p % 36 = 3 := by
+  unfold PythagoreanClosure.latticeJ at h
+  have hc := congrArg (fun x : ℕ => (x : ZMod 37)) h
+  push_cast at hc
+  have h74 : (74 : ZMod 37) = 0 := by decide
+  rw [h74, zero_mul, zero_add] at hc
+  have hc' : (2 : ZMod 37)^p = 8 := by
+    calc
+      (2 : ZMod 37)^p = 7+1 := hc
+      _ = 8 := by decide
+  have hper : (2 : ZMod 37)^p = (2 : ZMod 37)^(p%36) := by
+    calc
+      (2 : ZMod 37)^p =
+          (2 : ZMod 37)^(p%36+36*(p/36)) := by rw [Nat.mod_add_div]
+      _ = (2 : ZMod 37)^(p%36) := by
+        rw [pow_add, pow_mul, phase_period, one_pow, mul_one]
+  exact phase_residue ⟨p%36, Nat.mod_lt _ (by decide)⟩ (hper.symm.trans hc')
+
+theorem lattice_mersenne_only_seven (n p : ℕ)
+    (h : mersenne p = PythagoreanClosure.latticeJ n)
+    (hp : Nat.Prime (mersenne p)) : p=3 := by
+  have hpos : 1 ≤ (2:ℕ)^p := by positivity
+  have he : 2^p = PythagoreanClosure.latticeJ n + 1 := by
+    unfold mersenne at h
+    omega
+  have hm := lattice_exponent n p he
+  have hd : 3 ∣ p := by omega
+  have hpp : Nat.Prime p := Nat.Prime.of_mersenne hp
+  rcases (Nat.dvd_prime hpp).mp hd with hh | hh
+  · omega
+  · omega
+
+-- Norm-one hyperbola: doubling preserves the norm and induces the
+-- classical Lucas-Lehmer trace recurrence, not a new record-prime algorithm.
+theorem hyperbolic_norm (a b : ℤ) :
+    (a^2+3*b^2)^2-3*(2*a*b)^2=(a^2-3*b^2)^2 := by ring
+
+theorem double_trace (a b : ℤ) (h : a^2-3*b^2=1) :
+    2*(a^2+3*b^2)=(2*a)^2-2 := by nlinarith
+
+#print axioms phase_period
+#print axioms phase_residue
+#print axioms lattice_exponent
+#print axioms lattice_mersenne_only_seven
+#print axioms hyperbolic_norm
+#print axioms double_trace
+end MersenneClosureAudit
