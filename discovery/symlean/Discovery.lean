@@ -44,6 +44,9 @@ theorem diophantine_cutoff (m n : ℤ) (h : 21*m-74*n=6) (hn : 0 ≤ n) (hc : n 
 
 -- Directed binary containers: two gates and four position bits per side.
 namespace ContainerAudit
+-- Kernel reduction of the 32×32 finite enumeration needs more depth.
+set_option maxRecDepth 16384
+set_option maxHeartbeats 4000000
 def parity (x y : Nat) : Nat :=
   ((x%2)*(y%2)+(x/2%2)*(y/2%2)+(x/4%2)*(y/4%2)+(x/8%2)*(y/8%2))%2
 def gate (x y : Nat) : Bool :=
@@ -75,7 +78,7 @@ theorem flip_image_count :
 theorem shell_split : 3*136 + 4*120 = (888 : Nat) := by decide
 theorem structural_bridge (J S : Int) (h : 11*J-74*S=3)
     (hl : 673 ≤ J) (hu : J < 682) : J=673 ∧ S=100 := by omega
-theorem offset_identity : (22 : Rat)/7 - 14800/4711 = 6/4711 := by decide
+theorem offset_identity : (22 : Rat)/7 - 14800/4711 = 6/4711 := by norm_num
 theorem phase_666_888 : (3 : Nat)*888 = 4*666 := by decide
 #print axioms total_pairs
 #print axioms selected_pairs
@@ -157,7 +160,8 @@ theorem cutoff_triangle :
     (385 : ℕ)^2+552^2=673^2 ∧ 23^2+12^2=(673 : ℕ) ∧ latticeJ 9=673 := by
   decide
 
-theorem cutoff_prime : Nat.Prime (latticeJ 9) := by decide
+theorem cutoff_prime : Nat.Prime (latticeJ 9) := by
+  norm_num [latticeJ]
 
 #print axioms difference_of_squares
 #print axioms odd_factor_to_triangle
@@ -199,7 +203,7 @@ theorem lattice_exponent (n p : ℕ)
 theorem lattice_mersenne_only_seven (n p : ℕ)
     (h : mersenne p = PythagoreanClosure.latticeJ n)
     (hp : Nat.Prime (mersenne p)) : p=3 := by
-  have hpos : 1 ≤ (2:ℕ)^p := by positivity
+  have hpos : 0 < (2:ℕ)^p := by positivity
   have he : 2^p = PythagoreanClosure.latticeJ n + 1 := by
     unfold mersenne at h
     omega
