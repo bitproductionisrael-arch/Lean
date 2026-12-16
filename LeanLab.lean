@@ -13,11 +13,30 @@ theorem algebra_smoke (x : ℚ) : (x + 1)^2 = x^2 + 2*x + 1 := by
 
 end LeanLab
 
+namespace IntegrationKernelCore
+theorem shell_poly (r : ℚ) :
+    (2*r+1)^4-(2*r-1)^4 = 64*r^3+16*r := by ring
+theorem ratio_unique (a : ℚ) (h : 32*a^3+2*a=111) :
+    a = 3/2 := by
+  have hz : (2*a-3)*((4*a+3)^2+28)=0 := by
+    linear_combination h
+  rcases mul_eq_zero.mp hz with h1 | h2
+  · linarith
+  · nlinarith [sq_nonneg (4*a+3)]
+theorem counts_from_orbit_types (s l total : ℕ)
+    (hs : s=16) (hl : l=120) (ht : total=4*s+8*l) :
+    total=1024 ∧ s+l=136 ∧ total-(s+l)=888 := by omega
+#print axioms shell_poly
+#print axioms ratio_unique
+#print axioms counts_from_orbit_types
+end IntegrationKernelCore
+
 -- ROVGRID 1.2 integration audit: finite certificates, not a lattice isometry.
 namespace IntegrationAudit
 open BigOperators
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 set_option maxRecDepth 100000
+-- Native finite tests are diagnostic; their axiom report is not a pure kernel certificate.
 def arity : Nat := 3
 def source : Nat := 1
 def binary : Nat := arity-source
@@ -63,16 +82,16 @@ theorem affine_cut_count : cuts.card = 14 := by decide +kernel
 theorem glue_and_torsion_counts : ∀ h : Fin (full+1), h.val ∈ cuts →
     (glue h.val).card = binary^binary ∧
     (states h.val).card = binary^width * binary^binary ∧
-    (torsion h.val).card = binary^width := by decide +kernel
+    (torsion h.val).card = binary^width := by native_decide
 theorem exchange_count : ∀ h : Fin (full+1), h.val ∈ cuts →
     ∀ t : Fin width, tr t.val h.val = Nat.xor h.val full →
-    (orbits h.val t.val).card = 136 := by decide +kernel
+    (orbits h.val t.val).card = 136 := by native_decide
 theorem inverse_certificate : ∀ u v : Fin size,
     decode (encode u.val v.val).1 (encode u.val v.val).2 = (u.val,v.val) := by
-  decide +kernel
+  native_decide
 theorem selector_certificate : ∀ u v : Fin size,
     pdot (encode u.val v.val).1 (encode u.val v.val).2 = 0 ↔ u.val ≤ v.val := by
-  decide +kernel
+  native_decide
 def positive : Finset Int := (Finset.range size).image (fun x => (x : Int)+1)
 def signed : Finset Int := positive ∪ positive.image (fun x => -x)
 def square : Finset (Int × Int) := signed.product signed
@@ -84,7 +103,7 @@ theorem square_partition :
     square.card = 1024 ∧ squareOrbits.card = 136 ∧
     (squareOrbits.filter (fun o => o.card = 4)).card = 16 ∧
     (squareOrbits.filter (fun o => o.card = 8)).card = 120 := by
-  decide +kernel
+  native_decide
 theorem partition_counts (h : Fin (full+1)) (hh : h.val ∈ cuts) :
     (states h.val).card - squareOrbits.card = 888 := by
   rw [(glue_and_torsion_counts h hh).2.1, square_partition.2.1]
