@@ -126,7 +126,7 @@ noncomputable def rangeEquiv : LinearMap.range P ≃ₗ[ℝ] (Rep → ℝ) where
 theorem rank_projection : Module.finrank ℝ (LinearMap.range P) = 136 := by
   calc
     _ = Module.finrank ℝ (Rep → ℝ) := rangeEquiv.finrank_eq
-    _ = Fintype.card Rep := Module.finrank_fintype_fun_eq_card
+    _ = Fintype.card Rep := Module.finrank_fintype_fun_eq_card ℝ
     _ = 136 := rep_count
 
 theorem nullity_projection : Module.finrank ℝ (LinearMap.ker P) = 888 := by
@@ -141,7 +141,6 @@ noncomputable def flow (f : V) (t : ℝ) : V :=
 
 theorem flow_initial (f : V) : flow f 0 = f := by
   simp [flow]
-  abel
 
 theorem flow_preserves_projection (f : V) (t : ℝ) : P (flow f t) = P f := by
   simp [flow, projection_idempotent]
@@ -159,7 +158,12 @@ theorem flow_coordinate_ode (f : V) (t : ℝ) (i : Cell) :
   rw [flow_preserves_projection]
   change HasDerivAt (fun s : ℝ => P f i + Real.exp (-s) * (f i - P f i))
     (-(P f i + Real.exp (-t) * (f i - P f i) - P f i)) t
-  convert h2 using 1 <;> ring
+  change HasDerivAt (fun s : ℝ => P f i + Real.exp (-s) * (f i - P f i))
+    (Real.exp (-t) * (-1) * (f i - P f i)) t at h2
+  have hd : -(P f i + Real.exp (-t) * (f i - P f i) - P f i) =
+      Real.exp (-t) * (-1) * (f i - P f i) := by ring
+  rw [hd]
+  exact h2
 
 noncomputable def energy (f : V) : ℝ :=
   ∑ i : Cell, ((f - P f) i)^2
@@ -174,7 +178,7 @@ theorem exact_energy_decay (f : V) (t : ℝ) :
     Real.exp (-2*t) * ((f - P f) i)^2
   have h : Real.exp (-t)^2 = Real.exp (-2*t) := by
     rw [pow_two, ← Real.exp_add]
-    congr 1 <;> ring
+    exact congrArg Real.exp (by ring : -t + -t = -2*t)
   rw [mul_pow, h]
 
 theorem energy_ode (f : V) (t : ℝ) :
@@ -183,7 +187,12 @@ theorem energy_ode (f : V) (t : ℝ) :
   have h0 : HasDerivAt (fun s : ℝ => -2*s) (-2) t := by
     simpa using (hasDerivAt_id t).const_mul (-2 : ℝ)
   have h := ((Real.hasDerivAt_exp (-2*t)).comp t h0).mul_const (energy f)
-  convert h using 1 <;> ring
+  change HasDerivAt (fun s : ℝ => Real.exp (-2*s) * energy f)
+    (Real.exp (-2*t) * (-2) * energy f) t at h
+  have hd : -2 * (Real.exp (-2*t) * energy f) =
+      Real.exp (-2*t) * (-2) * energy f := by ring
+  rw [hd]
+  exact h
 
 theorem full_spectral_closure :
     Fintype.card Cell = 1024 ∧
