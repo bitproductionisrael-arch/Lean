@@ -161,7 +161,9 @@ theorem cutoff_triangle :
   decide
 
 theorem cutoff_prime : Nat.Prime (latticeJ 9) := by
-  norm_num [latticeJ]
+  have h : latticeJ 9 = 673 := by decide
+  rw [h]
+  decide +kernel
 
 #print axioms difference_of_squares
 #print axioms odd_factor_to_triangle
@@ -315,7 +317,7 @@ theorem inverse_certificate : ∀ u v : Fin size,
 theorem selector_certificate : ∀ u v : Fin size,
     pdot (encode u.val v.val).1 (encode u.val v.val).2 = 0 ↔ u.val ≤ v.val := by
   native_decide
-def positive : Finset Int := (Finset.range size).image (fun x => (x : Int)+1)
+def positive : Finset Int := (Finset.range size).image (fun (x : Nat) => Int.ofNat x + 1)
 def signed : Finset Int := positive ∪ positive.image (fun x => -x)
 def square : Finset (Int × Int) := signed.product signed
 def orbit (z : Int × Int) : Finset (Int × Int) :=
