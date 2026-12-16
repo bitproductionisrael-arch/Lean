@@ -82,16 +82,28 @@ theorem affine_cut_count : cuts.card = 14 := by decide +kernel
 theorem glue_and_torsion_counts : ∀ h : Fin (full+1), h.val ∈ cuts →
     (glue h.val).card = binary^binary ∧
     (states h.val).card = binary^width * binary^binary ∧
-    (torsion h.val).card = binary^width := by decide +kernel
+    (torsion h.val).card = binary^width := by
+  intro h hh
+  have hc : h.val = 15 ∨ h.val = 51 ∨ h.val = 60 ∨ h.val = 85 ∨ h.val = 90 ∨ h.val = 102 ∨ h.val = 105 ∨ h.val = 150 ∨ h.val = 153 ∨ h.val = 165 ∨ h.val = 170 ∨ h.val = 195 ∨ h.val = 204 ∨ h.val = 240 := by
+    have aux : ∀ x : Fin (full+1), x.val ∈ cuts → x.val = 15 ∨ x.val = 51 ∨ x.val = 60 ∨ x.val = 85 ∨ x.val = 90 ∨ x.val = 102 ∨ x.val = 105 ∨ x.val = 150 ∨ x.val = 153 ∨ x.val = 165 ∨ x.val = 170 ∨ x.val = 195 ∨ x.val = 204 ∨ x.val = 240 := by decide +kernel
+    exact aux h hh
+  rcases hc with h1|h1|h1|h1|h1|h1|h1|h1|h1|h1|h1|h1|h1|h1 <;> rw [h1] <;> decide +kernel
 theorem exchange_count : ∀ h : Fin (full+1), h.val ∈ cuts →
     ∀ t : Fin width, tr t.val h.val = Nat.xor h.val full →
-    (orbits h.val t.val).card = 136 := by decide +kernel
+    (orbits h.val t.val).card = 136 := by
+  intro h hh t ht
+  have hc : h.val = 15 ∨ h.val = 51 ∨ h.val = 60 ∨ h.val = 85 ∨ h.val = 90 ∨ h.val = 102 ∨ h.val = 105 ∨ h.val = 150 ∨ h.val = 153 ∨ h.val = 165 ∨ h.val = 170 ∨ h.val = 195 ∨ h.val = 204 ∨ h.val = 240 := by
+    have aux : ∀ x : Fin (full+1), x.val ∈ cuts → x.val = 15 ∨ x.val = 51 ∨ x.val = 60 ∨ x.val = 85 ∨ x.val = 90 ∨ x.val = 102 ∨ x.val = 105 ∨ x.val = 150 ∨ x.val = 153 ∨ x.val = 165 ∨ x.val = 170 ∨ x.val = 195 ∨ x.val = 204 ∨ x.val = 240 := by decide +kernel
+    exact aux h hh
+  rcases hc with h1|h1|h1|h1|h1|h1|h1|h1|h1|h1|h1|h1|h1|h1 <;> rw [h1] at ht ⊢ <;> revert ht <;> fin_cases t <;> decide +kernel
 theorem inverse_certificate : ∀ u v : Fin size,
     decode (encode u.val v.val).1 (encode u.val v.val).2 = (u.val,v.val) := by
-  decide +kernel
+  intro u v
+  fin_cases u <;> fin_cases v <;> decide +kernel
 theorem selector_certificate : ∀ u v : Fin size,
     pdot (encode u.val v.val).1 (encode u.val v.val).2 = 0 ↔ u.val ≤ v.val := by
-  decide +kernel
+  intro u v
+  fin_cases u <;> fin_cases v <;> decide +kernel
 def positive : Finset Int := (Finset.range size).image (fun (x : Nat) => Int.ofNat x + 1)
 def signed : Finset Int := positive ∪ positive.image (fun x => -x)
 def square : Finset (Int × Int) := signed.product signed
@@ -103,7 +115,7 @@ theorem square_partition :
     square.card = 1024 ∧ squareOrbits.card = 136 ∧
     (squareOrbits.filter (fun o => o.card = 4)).card = 16 ∧
     (squareOrbits.filter (fun o => o.card = 8)).card = 120 := by
-  decide +kernel
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> decide +kernel
 theorem partition_counts (h : Fin (full+1)) (hh : h.val ∈ cuts) :
     (states h.val).card - squareOrbits.card = 888 := by
   rw [(glue_and_torsion_counts h hh).2.1, square_partition.2.1]
