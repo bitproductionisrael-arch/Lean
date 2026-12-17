@@ -152,8 +152,10 @@ theorem c18 : spectrum=[0,9,60,216,360,243] ∧ spectrum.sum=888 := by decide
 open ROVGRID.DynamicClosure (x z)
 def dims : List Rat := [16/2,z 16-x 16,2*x 16-16/2]
 def faces : List Rat := [dims[0]!*dims[1]!,dims[0]!*dims[2]!,dims[1]!*dims[2]!]
-theorem c19 : dims=[8,20,26] ∧ faces=[160,208,520] ∧ faces.sum=888 := by decide
-theorem c20 : 4*dims.sum=216 := by decide
+theorem c19 : dims=[8,20,26] ∧ faces=[160,208,520] ∧ faces.sum=888 := by
+  norm_num [dims, faces, ROVGRID.DynamicClosure.x, ROVGRID.DynamicClosure.z]
+theorem c20 : 4*dims.sum=216 := by
+  norm_num [dims, ROVGRID.DynamicClosure.x, ROVGRID.DynamicClosure.z]
 def primeSet := (List.range 138).filter fun n => decide (Nat.Prime n)
 theorem c21 : Nat.Prime 37 ∧ Nat.Prime 73 ∧ Nat.Prime 137 ∧ 37*24=888 ∧ 37*73=2701 :=
   by decide
@@ -170,7 +172,7 @@ theorem c25 (a : ℝ) (ha : 1<a) :
   ROVGRID.PellCyclotomic.pell_unique a ha
 open ROVGRID.PyramidalClosure (mass)
 theorem c26 (a : Nat) (ha : 0<a) :
-    ((3:Nat)^(2*a+1)<mass a ∧ 2^(2*a+1)*mass a<7^(2*a+1)) ↔ a=3 :=
+    ((3:Nat)^(2*a+1) < mass a ∧ 2^(2*a+1)*mass a < 7^(2*a+1)) ↔ a=3 :=
   ROVGRID.PyramidalClosure.unique_root_interval a ha
 def numer (t : Nat) := 148+22*t
 def denom (t : Nat) := 49+7*t
@@ -283,7 +285,7 @@ def svg19 := doc "19 | Three face areas of the derived cuboid"
    textAt 295 365 s!"20 x 26 = {faces[2]!}" ++ textAt 530 100 s!"Sum: {faces.sum}")
 def svg20 := doc "20 | Twelve cuboid edges by length"
   (String.join ((List.range 3).flatMap fun i => (List.range 4).map fun j =>
-    edge (35+220*ns i) (75+65*ns j) (35+220*ns i+5*(dims[i]!.num/(dims[i]!.den:Int))) (75+65*ns j))) ++
+    edge (35+220*ns i) (75+65*ns j) (35+220*ns i+5*(dims[i]!.num/(dims[i]!.den:Int))) (75+65*ns j)) ++
    String.join ((List.range 3).map fun i => textAt (35+220*ns i) 355 s!"4 x {dims[i]!}") ++ textAt 35 395 s!"Frame: {4*dims.sum}")
 def svg21 := doc "21 | Prime locations through 137"
   (String.join (primeSet.zipIdx.map fun (p,i) => dot (35+20*ns (i%16)) (75+35*ns (i/16)) 7
@@ -310,7 +312,7 @@ def svg25 := doc "25 | Pell equation parameter family"
     let r := (pellX a:Int)^2-8*(pellY a:Int)^2
     textAt 45 (75+50*ns i) s!"A={a}    X={pellX a}    Y={pellY a}    X^2-8Y^2={r}" ++
     dot 640 (70+50*ns i) 7 (if a=3 then blue else gray)))
-def rootInterval (a : Nat) : Bool := decide (3^(2*a+1)<mass a ∧ 2^(2*a+1)*mass a<7^(2*a+1))
+def rootInterval (a : Nat) : Bool := decide (3^(2*a+1) < mass a ∧ 2^(2*a+1)*mass a < 7^(2*a+1))
 def svg26 := doc "26 | Pyramidal root interval: exact powered test"
   (String.join ((List.range 8).map fun i => let a := i+1
     textAt 45 (70+41*ns i) s!"A={a}   P(A)={mass a}" ++
