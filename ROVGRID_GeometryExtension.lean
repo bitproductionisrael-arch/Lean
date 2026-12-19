@@ -172,10 +172,10 @@ namespace ROVGRID.CubicProjectionClosure
 set_option maxRecDepth 10000
 set_option maxHeartbeats 0
 
-def collision (n : ℝ) : ℝ := n^2 * (n^2 + 1) / 2
+noncomputable def collision (n : ℝ) : ℝ := n^2 * (n^2 + 1) / 2
 def periodic (n : ℝ) : ℝ := n^5
-def residual (n : ℝ) : ℝ := periodic n - collision n
-def halfShell (a : ℝ) : ℝ := ((2*a+1)^4 - (2*a-1)^4)/2
+noncomputable def residual (n : ℝ) : ℝ := periodic n - collision n
+noncomputable def halfShell (a : ℝ) : ℝ := ((2*a+1)^4 - (2*a-1)^4)/2
 def hexCount (a : ℝ) : ℝ := (a+1)^3-a^3
 def starCount (a : ℝ) : ℝ := 2*hexCount a-1
 
