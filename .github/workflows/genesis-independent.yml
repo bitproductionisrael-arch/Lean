@@ -38,7 +38,8 @@ jobs:
           git checkout a58375037ab62d35f3ddd1adae6d69a85c966606
           lean --version
           lake exe cache get
-          lake build CAS
+          # Build the root module and its imports, not the entire CAS library glob.
+          lake build +CAS:olean
       - name: Check the symbolic factorization and uniqueness theorem
         run: |
           cd /tmp/symlean
