@@ -23,12 +23,13 @@ jobs:
           lake exe cache get
       - name: Build and verify proofs
         run: |
-          lake env lean -DwarningAsError=true ROVGRID_GenesisContainerUniqueness.lean
           mkdir -p .lake/build/lib/lean
+          lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_GenesisContainerUniqueness.olean ROVGRID_GenesisContainerUniqueness.lean
           lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_GeometryExtension.olean ROVGRID_GeometryExtension.lean
           lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_MinimalKernel.olean ROVGRID_MinimalKernel.lean
           lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_GenesisGeometry.olean ROVGRID_GenesisGeometry.lean
-          lake env lean -DwarningAsError=true ROVGRID_GenesisDNA.lean
+          lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_GenesisDNA.olean ROVGRID_GenesisDNA.lean
+          lake env lean -DwarningAsError=true ROVGRID_GenesisIntegral.lean
           lake build
           lake env lean -DwarningAsError=true LeanLab.lean
           lake env lean -DwarningAsError=true ROVGRID_LastProof.lean
