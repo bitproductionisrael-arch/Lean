@@ -5,7 +5,7 @@
 (define-fun u () Real (+ 1 (/ (* n q (- q 1)) 2)))
 (define-fun d () Real (- (* 2 u) 1))
 (define-fun e () Real (- (* 2 d) 1))
-(define-fun R () Real (- (^ q 5) (/ (* (^ q 2) (+ (^ q 2) 1)) 2)))
+(define-fun R () Real (- (* q q q q q) (/ (* (* q q) (+ (* q q) 1)) 2)))
 (define-fun scaledG () Real (* d (- e 1)))
 ; Uniqueness: expected unsat
 (push)
@@ -23,6 +23,6 @@
 ; Factorization: expected unsat
 (push)
 (assert (>= q 2))
-(assert (not (= (- (* n R) scaledG) (/ (- (* n q (- q 4) (^ n 2) (+ (* 2 q) 1))) 2))))
+(assert (not (= (- (* n R) scaledG) (/ (- (* n q (- q 4) (* n n) (+ (* 2 q) 1))) 2))))
 (check-sat)
 (pop)
