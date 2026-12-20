@@ -25,6 +25,7 @@ jobs:
         run: |
           mkdir -p .lake/build/lib/lean
           lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_GenesisContainerUniqueness.olean ROVGRID_GenesisContainerUniqueness.lean
+          lake env lean -DwarningAsError=true ROVGRID_IndependentStructure.lean
           lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_GeometryExtension.olean ROVGRID_GeometryExtension.lean
           lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_MinimalKernel.olean ROVGRID_MinimalKernel.lean
           lake env lean -DwarningAsError=true -o .lake/build/lib/lean/ROVGRID_GenesisGeometry.olean ROVGRID_GenesisGeometry.lean
