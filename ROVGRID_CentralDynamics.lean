@@ -64,7 +64,10 @@ theorem uniform_lift_right_inverse (g : Rep → ℚ) :
       simp only [uniformLift, hx']
     _ = g p := by
       rw [Finset.sum_const, nsmul_eq_mul]
-      field_simp
+      calc
+        ((fiber p.val).card : ℚ) * (g p / ((fiber p.val).card : ℚ)) =
+            g p * ((fiber p.val).card : ℚ) / ((fiber p.val).card : ℚ) := by ring
+        _ = g p := mul_div_cancel_right₀ _ hp
 
 theorem aggregate_surjective : Function.Surjective aggregate := by
   intro g
