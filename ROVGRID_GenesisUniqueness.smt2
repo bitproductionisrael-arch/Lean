@@ -1,0 +1,28 @@
+; ROVGRID 1.3 - independent Z3 certificate over the reals.
+(set-logic QF_NRA)
+(declare-const q Real)
+(define-fun n () Real (- q 1))
+(define-fun u () Real (+ 1 (/ (* n q (- q 1)) 2)))
+(define-fun d () Real (- (* 2 u) 1))
+(define-fun e () Real (- (* 2 d) 1))
+(define-fun R () Real (- (^ q 5) (/ (* (^ q 2) (+ (^ q 2) 1)) 2)))
+(define-fun scaledG () Real (* d (- e 1)))
+; Uniqueness: expected unsat
+(push)
+(assert (>= q 2))
+(assert (= (* n R) scaledG))
+(assert (not (= q 4)))
+(check-sat)
+(pop)
+; Existence: expected sat
+(push)
+(assert (= q 4))
+(assert (= (* n R) scaledG))
+(check-sat)
+(pop)
+; Factorization: expected unsat
+(push)
+(assert (>= q 2))
+(assert (not (= (- (* n R) scaledG) (/ (- (* n q (- q 4) (^ n 2) (+ (* 2 q) 1))) 2))))
+(check-sat)
+(pop)
