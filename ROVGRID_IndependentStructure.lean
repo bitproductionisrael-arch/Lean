@@ -25,7 +25,27 @@ theorem residual_factorization (q n : ℚ) (hn : n ≠ 0) :
     R q - G q n =
       q * (q - 1)^2 * (2*q^2 + 3*q + 4 - 4*n*q) / 2 := by
   rw [geometric_polynomial q n hn]
-  unfold ROVGRID.GenesisContainer.R D
+  change q^5 - q^2*(q^2+1)/2 - 2*q*(q-1)*D q n = _
+  unfold D
+  ring
+
+-- Normalization is a central projection in homogeneous coordinates
+-- on the domain where the scale is nonzero.
+def projectionScale (q : ℚ) : ℚ := q*(q-1)^2/2
+
+theorem projection_scale_positive (q : ℚ) (hq : 2 ≤ q) :
+    0 < projectionScale q := by
+  have h0 : 0 < q := by linarith
+  have h1 : 0 < q-1 := by linarith
+  unfold projectionScale
+  positivity
+
+theorem central_projection (q n : ℚ) (hq : 2 ≤ q) (hn : n ≠ 0) :
+    (R q - G q n) / projectionScale q =
+      2*q^2 + 3*q + 4 - 4*n*q := by
+  apply (div_eq_iff (ne_of_gt (projection_scale_positive q hq))).2
+  rw [residual_factorization q n hn]
+  unfold projectionScale
   ring
 
 theorem closure_equation (q n : ℚ) (hq : 2 ≤ q) (hn : n ≠ 0) :
@@ -112,6 +132,7 @@ theorem free_exponent_counterexample :
   norm_num [G, E, D]
 
 #print axioms residual_factorization
+#print axioms central_projection
 #print axioms closure_equation
 #print axioms independent_unique
 #print axioms arity_derived
