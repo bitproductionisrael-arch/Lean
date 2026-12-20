@@ -62,8 +62,10 @@ theorem pairCode_injective : Function.Injective pairCode := by
   have hd := d.isLt
   apply Prod.ext
   · apply Fin.ext
+    change a.val = c.val
     omega
   · apply Fin.ext
+    change b.val = d.val
     omega
 
 theorem pairCode_surjective : Function.Surjective pairCode := by
@@ -217,7 +219,8 @@ theorem combined_closure :
       (1 + directedLabels.card) + 3 *
         (Fintype.card Word5 - ROVGRID.GeometryExtension.representatives.card) ∧
     (1 + directedLabels.card) * (1 + 2*directedLabels.card) = 2701 := by
-  norm_num [directed_card, dna_residual]
+  rw [dna_residual, directed_card]
+  norm_num
 
 #print axioms complement_involutive
 #print axioms key_rc
