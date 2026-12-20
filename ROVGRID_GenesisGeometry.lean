@@ -40,7 +40,8 @@ theorem coordinates_injective (r : ℕ) :
 
 theorem cross_card (r : ℕ) :
     Fintype.card (AxisCross r) = 1 + 6*r := by
-  simp [AxisCross, Fintype.card_option, Fintype.card_prod] <;> omega
+  simp [AxisCross, Fintype.card_option, Fintype.card_prod]
+  omega
 
 theorem cross_levels :
     Fintype.card (AxisCross 3) = 19 ∧
