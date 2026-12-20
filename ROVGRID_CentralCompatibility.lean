@@ -150,7 +150,7 @@ theorem central_classification (q n k : ℕ) (hq : 2 ≤ q) (he : Even q)
       · subst j
         norm_num at h
         omega
-  · rintro (⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩) <;> decide
+  · rintro (⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩) <;> norm_num [Closed]
 
 -- A genuine finite-coordinate embedding implies the numerical compatibility condition.
 theorem embedding_bound (n m : ℕ) (f : Fin n → Fin m) (hf : Function.Injective f) :
@@ -178,7 +178,7 @@ theorem embedding_compatibility (q n k m : ℕ) (hq : 2 ≤ q) (he : Even q)
   (central_compatibility q n k m hq he hk hm (embedding_bound n m f hf)).mp h
 
 theorem scope_counterexample :
-    Closed 2 11 3 ∧ ¬ (11:ℕ) ≤ 7 := by decide
+    Closed 2 11 3 ∧ ¬ (11:ℕ) ≤ 7 := by norm_num [Closed]
 
 theorem concrete_recovery :
     residual 4 2 = 888 ∧ geometric 4 3 = 888 ∧
