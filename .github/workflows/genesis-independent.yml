@@ -1,0 +1,79 @@
+name: ROVGRID 1.3 independent verification
+on:
+  push:
+    branches:
+      - rovgrid-genesis-container-uniqueness
+    paths:
+      - ROVGRID_GenesisUniqueness.smt2
+      - .github/workflows/genesis-independent.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  z3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Z3
+        run: sudo apt-get update -qq && sudo apt-get install -y z3
+      - name: Verify exact existence and uniqueness
+        run: |
+          z3 -version
+          actual="$(z3 ROVGRID_GenesisUniqueness.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf 'unsat\nsat\nunsat')"
+  symlean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install isolated Lean toolchain manager
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build pinned public SymLean
+        run: |
+          git clone https://github.com/lean-dojo/SymLean.git /tmp/symlean
+          cd /tmp/symlean
+          git checkout a58375037ab62d35f3ddd1adae6d69a85c966606
+          lean --version
+          lake exe cache get
+          lake build CAS
+      - name: Check the symbolic factorization and uniqueness theorem
+        run: |
+          cd /tmp/symlean
+          cat > ROVGRID_GenesisSymLean.lean <<'LEAN'
+          import CAS
+
+          namespace ROVGRID.GenesisSymLean
+
+          theorem factorization (q : ℝ) :
+              (q - 1) * (q^5 - q^2*(q^2+1)/2) -
+                (1 + q*(q-1)^2)*(2*q*(q-1)^2) =
+              -(q*(q-4)*(q-1)^3*(2*q+1))/2 := by
+            cas
+
+          theorem unique (q : ℝ) (hq : 2 ≤ q) :
+              (q - 1) * (q^5 - q^2*(q^2+1)/2) =
+                (1 + q*(q-1)^2)*(2*q*(q-1)^2) ↔ q = 4 := by
+            constructor
+            · intro h
+              have hf := factorization q
+              rw [h, sub_self] at hf
+              have hz : q*(q-4)*(q-1)^3*(2*q+1) = 0 := by linarith
+              have h0 : q ≠ 0 := by intro he; linarith
+              have h1 : q-1 ≠ 0 := by intro he; linarith
+              have hp : 2*q+1 ≠ 0 := by intro he; linarith
+              have ha := (mul_eq_zero.mp hz).resolve_right hp
+              have hb := (mul_eq_zero.mp ha).resolve_right (pow_ne_zero 3 h1)
+              have hc := (mul_eq_zero.mp hb).resolve_left h0
+              linarith
+            · rintro rfl
+              norm_num
+
+          #print axioms factorization
+          #print axioms unique
+          end ROVGRID.GenesisSymLean
+          LEAN
+          lake env lean -DwarningAsError=true ROVGRID_GenesisSymLean.lean 2>&1 | tee /tmp/rovgrid-symlean.log
+          if grep -q 'sorryAx' /tmp/rovgrid-symlean.log; then exit 1; fi
