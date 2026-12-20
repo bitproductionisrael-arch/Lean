@@ -75,5 +75,6 @@ jobs:
           #print axioms unique
           end ROVGRID.GenesisSymLean
           LEAN
+          set -o pipefail
           lake env lean -DwarningAsError=true ROVGRID_GenesisSymLean.lean 2>&1 | tee /tmp/rovgrid-symlean.log
           if grep -q 'sorryAx' /tmp/rovgrid-symlean.log; then exit 1; fi
