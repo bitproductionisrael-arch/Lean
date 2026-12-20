@@ -23,6 +23,7 @@ jobs:
           lake exe cache get
       - name: Build and verify proofs
         run: |
+          lake env lean -DwarningAsError=true ROVGRID_GenesisContainerUniqueness.lean
           lake build
           lake env lean -DwarningAsError=true LeanLab.lean
           lake env lean -DwarningAsError=true ROVGRID_LastProof.lean
