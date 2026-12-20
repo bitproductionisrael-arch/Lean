@@ -75,7 +75,6 @@ private theorem alphabet_bound (q n j : ℕ) (hq : 2 ≤ q) (he : Even q)
       (q:ℤ)^t*(2*(q:ℤ)^(t+1+2) - (q:ℤ)^(t+1+1) - 1)
   have hp : (q:ℤ)*W = 4 := by
     unfold W
-    rw [pow_succ (q:ℤ) t]
     linear_combination -h
   have hW : 1 ≤ W := by
     by_contra hbad
